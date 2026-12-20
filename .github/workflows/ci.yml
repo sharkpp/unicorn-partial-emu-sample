@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Route PyPI through Takumi Guard
+        uses: flatt-security/setup-takumi-guard-pypi@v1
+      - name: Install clang (arm64 cross-compile)
+        run: sudo apt-get update && sudo apt-get install -y clang
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+      - name: Build the sample .so
+        run: ./build.sh
+      - name: Run the demo
+        run: python3 -m emu.run_sample --trace-imports
+      - name: Run tests
+        run: python3 -m unittest discover -s tests -v
